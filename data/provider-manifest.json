@@ -1,0 +1,33 @@
+[
+  {
+    "id": "hashicorp/aws",
+    "name": "aws",
+    "source": "hashicorp/aws",
+    "version": "~> 5.0",
+    "description": "Amazon Web Services",
+    "builtin": true
+  },
+  {
+    "id": "hashicorp/local",
+    "name": "local",
+    "source": "hashicorp/local",
+    "version": "~> 2.0",
+    "description": "Local filesystem resources",
+    "builtin": true
+  },
+  {
+    "id": "hashicorp/random",
+    "name": "random",
+    "source": "hashicorp/random",
+    "version": "~> 3.0",
+    "description": "Random value generators",
+    "builtin": true
+  },
+  {
+    "id": "integrations/github",
+    "name": "github",
+    "source": "integrations/github",
+    "description": "GitHub repositories & teams",
+    "builtin": false
+  }
+]

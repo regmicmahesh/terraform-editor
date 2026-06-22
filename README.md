@@ -1,36 +1,61 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Terraform Editor
 
-## Getting Started
+Lean drag-and-drop Terraform infrastructure builder built with Next.js.
 
-First, run the development server:
+Provider **resource/attribute schemas are not hardcoded** — they are loaded live from installed Terraform providers via:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+terraform init
+terraform providers schema -json
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Requirements
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- **Node.js** 18+
+- **Terraform CLI** on `PATH`, or at `./bin/terraform` (or set `TERRAFORM_BIN`)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+A `bin/terraform` binary can live in the project root for local use.
 
-## Learn More
+## Features
 
-To learn more about Next.js, take a look at the following resources:
+- **Dynamic schemas** — args & outputs come from real provider plugins
+- **Visual canvas** — drag resources, edit in inspector, reference other resources’ outputs
+- **Live HCL** — `main.tf` preview; copy to clipboard
+- **Starter providers** — aws, local, random (manifest only; schemas from Terraform)
+- **Install more** — browse catalog or paste `hashicorp/azurerm` etc.; runs `terraform init` + schema pull
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Quick start
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+cd terraform-editor
+npm install
+npm run dev
+```
 
-## Deploy on Vercel
+Open [http://localhost:3000](http://localhost:3000).
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+First load runs `terraform init` for starter providers and caches schemas under `data/schema-cache/`. This can take a minute (downloads plugins once).
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## How schemas work
+
+1. Installed providers are listed in `data/provider-manifest.json` (source + version only).
+2. Server writes a temp `providers.tf`, runs `terraform init` in `data/tf-workspace/`.
+3. `terraform providers schema -json` is parsed into palette resources + inspector args + outputs.
+4. Results are cached; install/uninstall refreshes the cache.
+
+## API
+
+| Method | Path | Description |
+|--------|------|-------------|
+| `GET` | `/api/providers` | Load installed providers (live/cached Terraform schemas) |
+| `GET` | `/api/providers?mode=status` | Terraform CLI availability |
+| `GET` | `/api/providers?mode=catalog&q=` | Browse installable sources (metadata only) |
+| `POST` | `/api/providers` | Install (`{ "query": "azurerm" }`) — terraform init + schema |
+| `DELETE` | `/api/providers?id=` | Uninstall (non-starter only) |
+
+## Stack
+
+- Next.js (App Router) + TypeScript
+- Tailwind CSS
+- Zustand (client state)
+- Terraform CLI for provider schemas
